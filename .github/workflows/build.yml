@@ -1,0 +1,26 @@
+
+name: ZUNO Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify ZUNO project
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project structure
+        run: |
+          echo "ZUNO repository is ready."
+          echo "Checking initial project files..."
+          find . -maxdepth 3 -type f
