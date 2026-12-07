@@ -63,7 +63,7 @@ class ZunoDashboardPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 28),
 
-                  _SectionTitle(
+                  const _SectionTitle(
                     title: 'Business performance',
                     subtitle: 'Your key business indicators',
                   ),
