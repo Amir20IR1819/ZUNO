@@ -4,12 +4,6 @@ import 'package:zuno/main.dart';
 
 void main() {
   testWidgets('ZUNO application starts successfully', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1200, 1600));
-    await tester.view.devicePixelRatio = 1.0;
-
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
     await tester.pumpWidget(const ZunoApp());
 
     expect(find.text('ZUNO'), findsOneWidget);
