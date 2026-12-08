@@ -6,11 +6,10 @@ void main() {
   testWidgets('ZUNO application starts successfully', (tester) async {
     await tester.pumpWidget(const ZunoApp());
 
-    expect(find.text('ZUNO'), findsOneWidget);
-    expect(
-      find.text('One Platform. Every Business.'),
-      findsOneWidget,
-    );
-    expect(find.text('YOUR BUSINESS PLATFORM'), findsOneWidget);
+    expect(find.text('ZUNO'), findsWidgets);
+    expect(find.text('Business Overview'), findsOneWidget);
+    expect(find.text('Sales'), findsOneWidget);
+    expect(find.text('Inventory'), findsOneWidget);
+    expect(find.text('Customers'), findsOneWidget);
   });
 }
