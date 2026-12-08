@@ -11,7 +11,7 @@ void main() {
     expect(find.text('Business performance'), findsOneWidget);
     expect(find.text('Business modules'), findsOneWidget);
 
-    expect(find.text('Sales'), findsOneWidget);
+    expect(find.text('Sales'), findsNWidgets(2));
     expect(find.text('Inventory'), findsOneWidget);
     expect(find.text('Customers'), findsNWidgets(2));
     expect(find.text('Purchasing'), findsOneWidget);
