@@ -20,4 +20,36 @@ void main() {
     expect(find.text('Reports'), findsOneWidget);
     expect(find.text('AI Assistant'), findsOneWidget);
   });
+
+  testWidgets('ZUNO mobile navigation switches between modules', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const ZunoApp());
+
+    // Open Sales.
+    await tester.tap(find.text('Sales').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('This module is being prepared.'), findsOneWidget);
+
+    // Open Inventory.
+    await tester.tap(find.text('Stock'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Inventory'), findsOneWidget);
+    expect(find.text('This module is being prepared.'), findsOneWidget);
+
+    // Open the More menu.
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ZUNO Modules'), findsOneWidget);
+
+    // Open Customers from the More menu.
+    await tester.tap(find.text('Customers').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Customers'), findsOneWidget);
+    expect(find.text('This module is being prepared.'), findsOneWidget);
+  });
 }
