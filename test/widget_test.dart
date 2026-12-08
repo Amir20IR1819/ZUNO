@@ -13,7 +13,7 @@ void main() {
 
     expect(find.text('Sales'), findsOneWidget);
     expect(find.text('Inventory'), findsOneWidget);
-    expect(find.text('Customers'), findsOneWidget);
+    expect(find.text('Customers'), findsNWidgets(2));
     expect(find.text('Purchasing'), findsOneWidget);
     expect(find.text('Accounting'), findsOneWidget);
     expect(find.text('Visitors'), findsOneWidget);
