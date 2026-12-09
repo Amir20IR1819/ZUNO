@@ -12,7 +12,7 @@ void main() {
     expect(find.text('Business modules'), findsOneWidget);
 
     expect(find.text('Sales'), findsNWidgets(2));
-    expect(find.text('Inventory'), findsOneWidget);
+    expect(find.text('Inventory'), findsNWidgets(2));
     expect(find.text('Customers'), findsNWidgets(2));
     expect(find.text('Purchasing'), findsOneWidget);
     expect(find.text('Accounting'), findsOneWidget);
@@ -30,14 +30,20 @@ void main() {
     await tester.tap(find.text('Sales').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('This module is being prepared.'), findsOneWidget);
+    expect(
+      find.text('This module is being prepared.'),
+      findsOneWidget,
+    );
 
     // Open Inventory.
-    await tester.tap(find.text('Stock'));
+    await tester.tap(find.text('Inventory').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Inventory'), findsOneWidget);
-    expect(find.text('This module is being prepared.'), findsOneWidget);
+    expect(find.text('Inventory'), findsNWidgets(2));
+    expect(
+      find.text('This module is being prepared.'),
+      findsOneWidget,
+    );
 
     // Open the More menu.
     await tester.tap(find.text('More'));
@@ -50,6 +56,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Customers'), findsOneWidget);
-    expect(find.text('This module is being prepared.'), findsOneWidget);
+    expect(
+      find.text('This module is being prepared.'),
+      findsOneWidget,
+    );
   });
 }
