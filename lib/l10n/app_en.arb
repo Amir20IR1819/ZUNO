@@ -1,0 +1,28 @@
+
+{
+  "@@locale": "en",
+  "appName": "ZUNO",
+  "appSlogan": "One Platform. Every Business.",
+  "dashboard": "Dashboard",
+  "sales": "Sales",
+  "customers": "Customers",
+  "inventory": "Inventory",
+  "purchases": "Purchases",
+  "suppliers": "Suppliers",
+  "accounting": "Accounting",
+  "reports": "Reports",
+  "settings": "Settings",
+  "language": "Language",
+  "theme": "Theme",
+  "darkMode": "Dark Mode",
+  "lightMode": "Light Mode",
+  "companyName": "Company Name",
+  "branchName": "Branch Name",
+  "baseCurrency": "Base Currency",
+  "save": "Save",
+  "cancel": "Cancel",
+  "search": "Search",
+  "notifications": "Notifications",
+  "help": "Help",
+  "logout": "Log Out"
+}
