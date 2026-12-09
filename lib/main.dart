@@ -22,9 +22,7 @@ class _ZunoAppState extends State<ZunoApp> {
   @override
   void initState() {
     super.initState();
-
     _settingsController = ZunoSettingsController();
-
     _loadSettings();
   }
 
@@ -32,7 +30,7 @@ class _ZunoAppState extends State<ZunoApp> {
     try {
       await _settingsController.reload();
     } catch (_) {
-      // Continue with default settings if loading fails.
+      // Keep default settings if loading fails.
     }
   }
 
@@ -56,7 +54,9 @@ class _ZunoAppState extends State<ZunoApp> {
             theme: settings.themeName,
             mode: settings.themeMode,
           ),
-          home: const ZunoShellPage(),
+          home: ZunoShellPage(
+            settingsController: _settingsController,
+          ),
         );
       },
     );
