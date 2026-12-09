@@ -1,0 +1,28 @@
+
+{
+  "@@locale": "fa",
+  "appName": "ZUNO",
+  "appSlogan": "یک پلتفرم، برای تمام کسب‌وکارها",
+  "dashboard": "داشبورد",
+  "sales": "فروش",
+  "customers": "مشتریان",
+  "inventory": "انبار و موجودی",
+  "purchases": "خریدها",
+  "suppliers": "تأمین‌کنندگان",
+  "accounting": "حسابداری",
+  "reports": "گزارش‌ها",
+  "settings": "تنظیمات",
+  "language": "زبان",
+  "theme": "پوسته",
+  "darkMode": "حالت تاریک",
+  "lightMode": "حالت روشن",
+  "companyName": "نام شرکت",
+  "branchName": "نام شعبه",
+  "baseCurrency": "ارز پایه",
+  "save": "ذخیره",
+  "cancel": "لغو",
+  "search": "جستجو",
+  "notifications": "اعلان‌ها",
+  "help": "راهنما",
+  "logout": "خروج"
+}
