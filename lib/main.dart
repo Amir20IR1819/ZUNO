@@ -1,8 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import 'core/settings/zuno_settings.dart';
-import 'core/settings/zuno_settings_storage.dart';
+import 'core/settings/zuno_settings_controller.dart';
 import 'core/theme/zuno_theme.dart';
 import 'features/shell/presentation/zuno_shell_page.dart';
 
@@ -18,52 +17,48 @@ class ZunoApp extends StatefulWidget {
 }
 
 class _ZunoAppState extends State<ZunoApp> {
-  ZunoSettings _settings = const ZunoSettings();
+  late final ZunoSettingsController _settingsController;
 
   @override
   void initState() {
     super.initState();
+
+    _settingsController = ZunoSettingsController();
+
     _loadSettings();
   }
 
   Future<void> _loadSettings() async {
     try {
-      final savedSettings = await ZunoSettingsStorage.load();
-
-      if (!mounted) {
-        return;
-      }
-
-      final hasChanged =
-          savedSettings.languageCode != _settings.languageCode ||
-          savedSettings.themeName != _settings.themeName ||
-          savedSettings.themeMode != _settings.themeMode ||
-          savedSettings.companyName != _settings.companyName ||
-          savedSettings.branchName != _settings.branchName ||
-          savedSettings.baseCurrencyCode !=
-              _settings.baseCurrencyCode ||
-          savedSettings.isFirstLaunch != _settings.isFirstLaunch;
-
-      if (hasChanged) {
-        setState(() {
-          _settings = savedSettings;
-        });
-      }
+      await _settingsController.reload();
     } catch (_) {
-      // Keep default settings if loading fails.
+      // Continue with default settings if loading fails.
     }
   }
 
   @override
+  void dispose() {
+    _settingsController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'ZUNO',
-      theme: ZunoTheme.build(
-        theme: _settings.themeName,
-        mode: _settings.themeMode,
-      ),
-      home: const ZunoShellPage(),
+    return AnimatedBuilder(
+      animation: _settingsController,
+      builder: (context, child) {
+        final settings = _settingsController.settings;
+
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'ZUNO',
+          theme: ZunoTheme.build(
+            theme: settings.themeName,
+            mode: settings.themeMode,
+          ),
+          home: const ZunoShellPage(),
+        );
+      },
     );
   }
 }
