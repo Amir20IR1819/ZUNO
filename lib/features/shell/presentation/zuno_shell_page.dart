@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/settings/zuno_settings_controller.dart';
 import '../../../core/theme/zuno_colors.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../dashboard/presentation/zuno_dashboard_page.dart';
 
 class ZunoShellPage extends StatefulWidget {
@@ -20,18 +21,6 @@ class ZunoShellPage extends StatefulWidget {
 class _ZunoShellPageState extends State<ZunoShellPage> {
   int _selectedIndex = 0;
 
-  static const List<String> _moduleNames = [
-    'Dashboard',
-    'Sales',
-    'Inventory',
-    'Customers',
-    'Purchasing',
-    'Accounting',
-    'Visitors',
-    'Reports',
-    'AI Assistant',
-  ];
-
   static const List<IconData> _moduleIcons = [
     Icons.dashboard_outlined,
     Icons.point_of_sale_outlined,
@@ -45,6 +34,20 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
   ];
 
   static const int _settingsIndex = 9;
+
+  List<String> _moduleNames(AppLocalizations l10n) {
+    return [
+      l10n.dashboard,
+      l10n.sales,
+      l10n.inventory,
+      l10n.customers,
+      l10n.purchases,
+      l10n.accounting,
+      'Visitors',
+      l10n.reports,
+      'AI Assistant',
+    ];
+  }
 
   void _selectModule(int index) {
     setState(() {
@@ -63,14 +66,18 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
       );
     }
 
+    final l10n = AppLocalizations.of(context)!;
+    final moduleNames = _moduleNames(l10n);
+
     return _ModulePlaceholderPage(
-      title: _moduleNames[_selectedIndex],
+      title: moduleNames[_selectedIndex],
       icon: _moduleIcons[_selectedIndex],
     );
   }
 
   Widget _buildBrandHeader() {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
@@ -110,11 +117,11 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
                 ),
               ),
               Text(
-                'BUSINESS PLATFORM',
+                l10n.appSlogan,
                 style: TextStyle(
                   color: colors.onSurfaceVariant,
                   fontSize: 9,
-                  letterSpacing: 1.5,
+                  letterSpacing: 0.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -127,6 +134,8 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
 
   Widget _buildCompanyCard() {
     final colors = Theme.of(context).colorScheme;
+    final settings = widget.settingsController.settings;
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14),
@@ -159,7 +168,9 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Your Company',
+                  settings.companyName.isEmpty
+                      ? l10n.companyName
+                      : settings.companyName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -170,7 +181,9 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Main Branch',
+                  settings.branchName.isEmpty
+                      ? l10n.branchName
+                      : settings.branchName,
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
                     fontSize: 11,
@@ -280,6 +293,8 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
 
   Widget _buildDesktopSidebar() {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final moduleNames = _moduleNames(l10n);
 
     return Container(
       width: 265,
@@ -304,21 +319,21 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
                   _buildSectionLabel('Workspace'),
                   _buildNavigationItem(
                     index: 0,
-                    title: 'Dashboard',
+                    title: moduleNames[0],
                     icon: _moduleIcons[0],
                   ),
                   _buildSectionLabel('Business operations'),
                   for (int i = 1; i <= 6; i++)
                     _buildNavigationItem(
                       index: i,
-                      title: _moduleNames[i],
+                      title: moduleNames[i],
                       icon: _moduleIcons[i],
                     ),
                   _buildSectionLabel('Intelligence'),
                   for (int i = 7; i <= 8; i++)
                     _buildNavigationItem(
                       index: i,
-                      title: _moduleNames[i],
+                      title: moduleNames[i],
                       icon: _moduleIcons[i],
                     ),
                 ],
@@ -330,7 +345,7 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: _buildNavigationItem(
               index: _settingsIndex,
-              title: 'Settings',
+              title: l10n.settings,
               icon: Icons.settings_outlined,
             ),
           ),
@@ -350,28 +365,33 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
   }
 
   Future<void> _showMoreModules() async {
+    final l10n = AppLocalizations.of(context)!;
+    final moduleNames = _moduleNames(l10n);
+
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) {
+        final sheetL10n = AppLocalizations.of(sheetContext)!;
+
         return SafeArea(
           child: ListView(
             shrinkWrap: true,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: Text(
                   'ZUNO Modules',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              for (int i = 3; i < _moduleNames.length; i++)
+              for (int i = 3; i < moduleNames.length; i++)
                 ListTile(
                   leading: Icon(_moduleIcons[i]),
-                  title: Text(_moduleNames[i]),
+                  title: Text(moduleNames[i]),
                   selected: _selectedIndex == i,
                   onTap: () {
                     Navigator.pop(sheetContext);
@@ -381,7 +401,7 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
               const Divider(),
               ListTile(
                 leading: const Icon(Icons.settings_outlined),
-                title: const Text('Settings'),
+                title: Text(sheetL10n.settings),
                 selected: _selectedIndex == _settingsIndex,
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -398,6 +418,7 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 900;
+    final l10n = AppLocalizations.of(context)!;
 
     if (isWide) {
       return Scaffold(
@@ -427,23 +448,23 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
             _selectModule(index);
           }
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Home',
+            icon: const Icon(Icons.dashboard_outlined),
+            selectedIcon: const Icon(Icons.dashboard),
+            label: l10n.dashboard,
           ),
           NavigationDestination(
-            icon: Icon(Icons.point_of_sale_outlined),
-            selectedIcon: Icon(Icons.point_of_sale),
-            label: 'Sales',
+            icon: const Icon(Icons.point_of_sale_outlined),
+            selectedIcon: const Icon(Icons.point_of_sale),
+            label: l10n.sales,
           ),
           NavigationDestination(
-            icon: Icon(Icons.warehouse_outlined),
-            selectedIcon: Icon(Icons.warehouse),
-            label: 'Stock',
+            icon: const Icon(Icons.warehouse_outlined),
+            selectedIcon: const Icon(Icons.warehouse),
+            label: l10n.inventory,
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.apps_outlined),
             selectedIcon: Icon(Icons.apps),
             label: 'More',
@@ -475,19 +496,65 @@ class _SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(l10n.settings),
       ),
       body: AnimatedBuilder(
         animation: controller,
         builder: (context, child) {
           final settings = controller.settings;
 
+          final selectedLanguage = const ['en', 'fa', 'ar']
+                  .contains(settings.languageCode)
+              ? settings.languageCode
+              : 'en';
+
           return ListView(
             padding: const EdgeInsets.all(24),
             children: [
+              Text(
+                l10n.language,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: DropdownButtonFormField<String>(
+                    initialValue: selectedLanguage,
+                    decoration: InputDecoration(
+                      labelText: l10n.language,
+                      prefixIcon: const Icon(Icons.language),
+                      border: const OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'en',
+                        child: Text('English'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'fa',
+                        child: Text('پارسی'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'ar',
+                        child: Text('العربية'),
+                      ),
+                    ],
+                    onChanged: (languageCode) {
+                      if (languageCode != null) {
+                        controller.update(
+                          languageCode: languageCode,
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
               Text(
                 'Appearance',
                 style: Theme.of(context).textTheme.titleLarge,
@@ -505,7 +572,7 @@ class _SettingsPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Color theme',
+                        l10n.theme,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 14),
@@ -542,11 +609,11 @@ class _SettingsPage extends StatelessWidget {
                         : Icons.light_mode_outlined,
                     color: colors.primary,
                   ),
-                  title: const Text('Dark mode'),
+                  title: Text(l10n.darkMode),
                   subtitle: Text(
                     settings.themeMode == ZunoThemeMode.dark
-                        ? 'Dark appearance is enabled'
-                        : 'Light appearance is enabled',
+                        ? l10n.darkMode
+                        : l10n.lightMode,
                   ),
                   value: settings.themeMode == ZunoThemeMode.dark,
                   onChanged: (isDark) {
@@ -560,20 +627,20 @@ class _SettingsPage extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               if (controller.isSaving)
-                const Row(
+                Row(
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    SizedBox(width: 12),
-                    Text('Saving settings...'),
+                    const SizedBox(width: 12),
+                    Text('${l10n.save}...'),
                   ],
                 )
               else
                 Text(
-                  'Your appearance preferences are saved on this device.',
+                  'Your preferences are saved on this device.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
             ],
@@ -619,9 +686,8 @@ class _ModulePlaceholderPage extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              Text(
+              const Text(
                 'This module is being prepared.',
-                style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
             ],
