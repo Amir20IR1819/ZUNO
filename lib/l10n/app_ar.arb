@@ -1,0 +1,28 @@
+
+{
+  "@@locale": "ar",
+  "appName": "ZUNO",
+  "appSlogan": "منصة واحدة، لكل الأعمال",
+  "dashboard": "لوحة التحكم",
+  "sales": "المبيعات",
+  "customers": "العملاء",
+  "inventory": "المخزون",
+  "purchases": "المشتريات",
+  "suppliers": "الموردون",
+  "accounting": "المحاسبة",
+  "reports": "التقارير",
+  "settings": "الإعدادات",
+  "language": "اللغة",
+  "theme": "المظهر",
+  "darkMode": "الوضع الداكن",
+  "lightMode": "الوضع الفاتح",
+  "companyName": "اسم الشركة",
+  "branchName": "اسم الفرع",
+  "baseCurrency": "العملة الأساسية",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "search": "بحث",
+  "notifications": "الإشعارات",
+  "help": "المساعدة",
+  "logout": "تسجيل الخروج"
+}
