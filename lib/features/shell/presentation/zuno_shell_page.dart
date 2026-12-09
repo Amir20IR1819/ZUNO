@@ -378,11 +378,11 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: Text(
                   'ZUNO Modules',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -507,10 +507,10 @@ class _SettingsPage extends StatelessWidget {
         builder: (context, child) {
           final settings = controller.settings;
 
-          final selectedLanguage = const ['en', 'fa', 'ar']
-                  .contains(settings.languageCode)
-              ? settings.languageCode
-              : 'en';
+          final selectedLanguage =
+              const ['en', 'fa', 'ar'].contains(settings.languageCode)
+                  ? settings.languageCode
+                  : 'en';
 
           return ListView(
             padding: const EdgeInsets.all(24),
