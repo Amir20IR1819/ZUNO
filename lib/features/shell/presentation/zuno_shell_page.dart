@@ -1,10 +1,17 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/settings/zuno_settings_controller.dart';
+import '../../../core/theme/zuno_colors.dart';
 import '../../dashboard/presentation/zuno_dashboard_page.dart';
 
 class ZunoShellPage extends StatefulWidget {
-  const ZunoShellPage({super.key});
+  const ZunoShellPage({
+    super.key,
+    required this.settingsController,
+  });
+
+  final ZunoSettingsController settingsController;
 
   @override
   State<ZunoShellPage> createState() => _ZunoShellPageState();
@@ -51,9 +58,8 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
     }
 
     if (_selectedIndex == _settingsIndex) {
-      return const _ModulePlaceholderPage(
-        title: 'Settings',
-        icon: Icons.settings_outlined,
+      return _SettingsPage(
+        controller: widget.settingsController,
       );
     }
 
@@ -443,6 +449,136 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
             label: 'More',
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SettingsPage extends StatelessWidget {
+  const _SettingsPage({
+    required this.controller,
+  });
+
+  final ZunoSettingsController controller;
+
+  String _themeLabel(ZunoThemeName theme) {
+    return switch (theme) {
+      ZunoThemeName.ocean => 'Ocean',
+      ZunoThemeName.titanium => 'Titanium',
+      ZunoThemeName.champagne => 'Champagne',
+      ZunoThemeName.aurora => 'Aurora',
+      ZunoThemeName.ruby => 'Ruby',
+      ZunoThemeName.arctic => 'Arctic',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Settings'),
+      ),
+      body: AnimatedBuilder(
+        animation: controller,
+        builder: (context, child) {
+          final settings = controller.settings;
+
+          return ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text(
+                'Appearance',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Personalize the look and feel of ZUNO.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 20),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Color theme',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 9,
+                        runSpacing: 9,
+                        children: [
+                          for (final theme in ZunoThemeName.values)
+                            ChoiceChip(
+                              label: Text(_themeLabel(theme)),
+                              selected: settings.themeName == theme,
+                              onSelected: (selected) {
+                                if (selected) {
+                                  controller.update(themeName: theme);
+                                }
+                              },
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Card(
+                child: SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 8,
+                  ),
+                  secondary: Icon(
+                    settings.themeMode == ZunoThemeMode.dark
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                    color: colors.primary,
+                  ),
+                  title: const Text('Dark mode'),
+                  subtitle: Text(
+                    settings.themeMode == ZunoThemeMode.dark
+                        ? 'Dark appearance is enabled'
+                        : 'Light appearance is enabled',
+                  ),
+                  value: settings.themeMode == ZunoThemeMode.dark,
+                  onChanged: (isDark) {
+                    controller.update(
+                      themeMode: isDark
+                          ? ZunoThemeMode.dark
+                          : ZunoThemeMode.light,
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 18),
+              if (controller.isSaving)
+                const Row(
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    SizedBox(width: 12),
+                    Text('Saving settings...'),
+                  ],
+                )
+              else
+                Text(
+                  'Your appearance preferences are saved on this device.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
+          );
+        },
       ),
     );
   }
