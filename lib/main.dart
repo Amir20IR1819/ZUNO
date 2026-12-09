@@ -1,9 +1,11 @@
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/settings/zuno_settings_controller.dart';
 import 'core/theme/zuno_theme.dart';
 import 'features/shell/presentation/zuno_shell_page.dart';
+import 'l10n/app_localizations.dart';
 
 void main() {
   runApp(const ZunoApp());
@@ -22,6 +24,7 @@ class _ZunoAppState extends State<ZunoApp> {
   @override
   void initState() {
     super.initState();
+
     _settingsController = ZunoSettingsController();
     _loadSettings();
   }
@@ -47,13 +50,36 @@ class _ZunoAppState extends State<ZunoApp> {
       builder: (context, child) {
         final settings = _settingsController.settings;
 
+        final supportedLocales = AppLocalizations.supportedLocales;
+
+        final isSupportedLanguage = supportedLocales.any(
+          (locale) => locale.languageCode == settings.languageCode,
+        );
+
+        final selectedLocale = isSupportedLanguage
+            ? Locale(settings.languageCode)
+            : const Locale('en');
+
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'ZUNO',
+
+          locale: selectedLocale,
+
+          supportedLocales: supportedLocales,
+
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+
           theme: ZunoTheme.build(
             theme: settings.themeName,
             mode: settings.themeMode,
           ),
+
           home: ZunoShellPage(
             settingsController: _settingsController,
           ),
