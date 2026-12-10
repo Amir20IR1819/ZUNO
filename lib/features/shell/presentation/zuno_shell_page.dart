@@ -43,9 +43,9 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
       l10n.customers,
       l10n.purchases,
       l10n.accounting,
-      'Visitors',
+      l10n.visitors,
       l10n.reports,
-      'AI Assistant',
+      l10n.aiAssistant,
     ];
   }
 
@@ -108,7 +108,7 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'ZUNO',
+                l10n.appName,
                 style: TextStyle(
                   color: colors.onSurface,
                   fontSize: 21,
@@ -316,20 +316,20 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionLabel('Workspace'),
+                  _buildSectionLabel(l10n.workspace),
                   _buildNavigationItem(
                     index: 0,
                     title: moduleNames[0],
                     icon: _moduleIcons[0],
                   ),
-                  _buildSectionLabel('Business operations'),
+                  _buildSectionLabel(l10n.businessOperations),
                   for (int i = 1; i <= 6; i++)
                     _buildNavigationItem(
                       index: i,
                       title: moduleNames[i],
                       icon: _moduleIcons[i],
                     ),
-                  _buildSectionLabel('Intelligence'),
+                  _buildSectionLabel(l10n.intelligence),
                   for (int i = 7; i <= 8; i++)
                     _buildNavigationItem(
                       index: i,
@@ -352,7 +352,7 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: Text(
-              'ZUNO  •  Version 1.0.0',
+              '${l10n.appName}  •  ${l10n.version} 1.0.0',
               style: TextStyle(
                 color: colors.onSurfaceVariant,
                 fontSize: 10,
@@ -378,11 +378,11 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
           child: ListView(
             shrinkWrap: true,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: Text(
-                  'ZUNO Modules',
-                  style: TextStyle(
+                  sheetL10n.zunoModules,
+                  style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -464,10 +464,10 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
             selectedIcon: const Icon(Icons.warehouse),
             label: l10n.inventory,
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.apps_outlined),
-            selectedIcon: Icon(Icons.apps),
-            label: 'More',
+          NavigationDestination(
+            icon: const Icon(Icons.apps_outlined),
+            selectedIcon: const Icon(Icons.apps),
+            label: l10n.more,
           ),
         ],
       ),
@@ -556,12 +556,12 @@ class _SettingsPage extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'Appearance',
+                l10n.appearance,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
               Text(
-                'Personalize the look and feel of ZUNO.',
+                l10n.appearanceDescription,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 20),
@@ -572,7 +572,7 @@ class _SettingsPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.theme,
+                        l10n.colorTheme,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 14),
@@ -609,11 +609,11 @@ class _SettingsPage extends StatelessWidget {
                         : Icons.light_mode_outlined,
                     color: colors.primary,
                   ),
-                  title: Text(l10n.darkMode),
+                  title: Text(l10n.theme),
                   subtitle: Text(
                     settings.themeMode == ZunoThemeMode.dark
-                        ? l10n.darkMode
-                        : l10n.lightMode,
+                        ? l10n.darkAppearanceEnabled
+                        : l10n.lightAppearanceEnabled,
                   ),
                   value: settings.themeMode == ZunoThemeMode.dark,
                   onChanged: (isDark) {
@@ -635,12 +635,12 @@ class _SettingsPage extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                     const SizedBox(width: 12),
-                    Text('${l10n.save}...'),
+                    Text(l10n.savingSettings),
                   ],
                 )
               else
                 Text(
-                  'Your preferences are saved on this device.',
+                  l10n.preferencesSaved,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
             ],
@@ -663,10 +663,11 @@ class _ModulePlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ZUNO'),
+        title: Text(l10n.appName),
       ),
       body: Center(
         child: Padding(
@@ -686,8 +687,8 @@ class _ModulePlaceholderPage extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'This module is being prepared.',
+              Text(
+                l10n.modulePreparing,
                 textAlign: TextAlign.center,
               ),
             ],
