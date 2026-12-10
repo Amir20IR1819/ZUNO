@@ -1,7 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+    as flutter_localizations;
 
 import 'core/settings/zuno_settings_controller.dart';
 import 'core/theme/zuno_theme.dart';
@@ -68,9 +68,9 @@ class _ZunoAppState extends State<ZunoApp> {
           supportedLocales: supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
+            flutter_localizations.GlobalMaterialLocalizations.delegate,
+            flutter_localizations.GlobalCupertinoLocalizations.delegate,
+            flutter_localizations.GlobalWidgetsLocalizations.delegate,
           ],
           theme: ZunoTheme.build(
             theme: settings.themeName,
