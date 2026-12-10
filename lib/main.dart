@@ -64,21 +64,18 @@ class _ZunoAppState extends State<ZunoApp> {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'ZUNO',
-
           locale: selectedLocale,
-
           supportedLocales: supportedLocales,
-
           localizationsDelegates: const [
             AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-
           theme: ZunoTheme.build(
             theme: settings.themeName,
             mode: settings.themeMode,
           ),
-
           home: ZunoShellPage(
             settingsController: _settingsController,
           ),
