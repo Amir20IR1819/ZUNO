@@ -1,6 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/settings/zuno_settings.dart';
 import '../../../core/settings/zuno_settings_controller.dart';
 import '../../../core/theme/zuno_colors.dart';
 import '../../../l10n/app_localizations.dart';
