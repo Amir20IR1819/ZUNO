@@ -475,12 +475,75 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
   }
 }
 
-class _SettingsPage extends StatelessWidget {
+class _SettingsPage extends StatefulWidget {
   const _SettingsPage({
     required this.controller,
   });
 
   final ZunoSettingsController controller;
+
+  @override
+  State<_SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<_SettingsPage> {
+  late final TextEditingController _companyNameController;
+  late final TextEditingController _branchNameController;
+
+  late String _selectedCurrencyCode;
+
+  bool _hasSaved = false;
+
+  static const List<String> _supportedCurrencies = [
+    'EUR',
+    'USD',
+    'GBP',
+    'IRR',
+    'AED',
+    'SAR',
+    'TRY',
+    'CNY',
+    'CHF',
+    'CAD',
+    'AUD',
+    'INR',
+    'JPY',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+
+    final settings = widget.controller.settings;
+
+    _companyNameController = TextEditingController(
+      text: settings.companyName,
+    );
+
+    _branchNameController = TextEditingController(
+      text: settings.branchName,
+    );
+
+    _selectedCurrencyCode = settings.baseCurrencyCode;
+  }
+
+  @override
+  void dispose() {
+    _companyNameController.dispose();
+    _branchNameController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _currencyOptions {
+    if (_supportedCurrencies.contains(_selectedCurrencyCode)) {
+      return _supportedCurrencies;
+    }
+
+    return [
+      _selectedCurrencyCode,
+      ..._supportedCurrencies,
+    ];
+  }
 
   String _themeLabel(ZunoThemeName theme) {
     return switch (theme) {
@@ -493,9 +556,234 @@ class _SettingsPage extends StatelessWidget {
     };
   }
 
+  Future<void> _saveCompanySettings() async {
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _hasSaved = false;
+    });
+
+    await widget.controller.update(
+      companyName: _companyNameController.text.trim(),
+      branchName: _branchNameController.text.trim(),
+      baseCurrencyCode: _selectedCurrencyCode,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _hasSaved = true;
+    });
+  }
+
+  Widget _buildCompanyInformation(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.companyName,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _companyNameController,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: l10n.companyName,
+                prefixIcon: Icon(
+                  Icons.business_outlined,
+                  color: colors.primary,
+                ),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) {
+                setState(() {
+                  _hasSaved = false;
+                });
+              },
+            ),
+            const SizedBox(height: 18),
+            TextField(
+              controller: _branchNameController,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                labelText: l10n.branchName,
+                prefixIcon: Icon(
+                  Icons.store_outlined,
+                  color: colors.primary,
+                ),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) {
+                setState(() {
+                  _hasSaved = false;
+                });
+              },
+            ),
+            const SizedBox(height: 18),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedCurrencyCode,
+              decoration: InputDecoration(
+                labelText: l10n.baseCurrency,
+                prefixIcon: Icon(
+                  Icons.currency_exchange_outlined,
+                  color: colors.primary,
+                ),
+                border: const OutlineInputBorder(),
+              ),
+              items: [
+                for (final currency in _currencyOptions)
+                  DropdownMenuItem<String>(
+                    value: currency,
+                    child: Text(currency),
+                  ),
+              ],
+              onChanged: (currencyCode) {
+                if (currencyCode == null) {
+                  return;
+                }
+
+                setState(() {
+                  _selectedCurrencyCode = currencyCode;
+                  _hasSaved = false;
+                });
+              },
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: widget.controller.isSaving
+                    ? null
+                    : _saveCompanySettings,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(l10n.save),
+              ),
+            ),
+            if (_hasSaved) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Icon(
+                    Icons.check_circle_outline,
+                    color: colors.primary,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.preferencesSaved,
+                      style: TextStyle(
+                        color: colors.primary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppearanceSettings(
+    BuildContext context,
+    AppLocalizations l10n,
+    ZunoSettings settings,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.appearance,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.appearanceDescription,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 20),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.colorTheme,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 9,
+                  runSpacing: 9,
+                  children: [
+                    for (final theme in ZunoThemeName.values)
+                      ChoiceChip(
+                        label: Text(_themeLabel(theme)),
+                        selected: settings.themeName == theme,
+                        onSelected: (selected) {
+                          if (selected) {
+                            widget.controller.update(themeName: theme);
+                          }
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: 8,
+            ),
+            secondary: Icon(
+              settings.themeMode == ZunoThemeMode.dark
+                  ? Icons.dark_mode_outlined
+                  : Icons.light_mode_outlined,
+              color: colors.primary,
+            ),
+            title: Text(l10n.theme),
+            subtitle: Text(
+              settings.themeMode == ZunoThemeMode.dark
+                  ? l10n.darkAppearanceEnabled
+                  : l10n.lightAppearanceEnabled,
+            ),
+            value: settings.themeMode == ZunoThemeMode.dark,
+            onChanged: (isDark) {
+              widget.controller.update(
+                themeMode: isDark
+                    ? ZunoThemeMode.dark
+                    : ZunoThemeMode.light,
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -503,9 +791,9 @@ class _SettingsPage extends StatelessWidget {
         title: Text(l10n.settings),
       ),
       body: AnimatedBuilder(
-        animation: controller,
+        animation: widget.controller,
         builder: (context, child) {
-          final settings = controller.settings;
+          final settings = widget.controller.settings;
 
           final selectedLanguage =
               const ['en', 'fa', 'ar'].contains(settings.languageCode)
@@ -546,7 +834,7 @@ class _SettingsPage extends StatelessWidget {
                     ],
                     onChanged: (languageCode) {
                       if (languageCode != null) {
-                        controller.update(
+                        widget.controller.update(
                           languageCode: languageCode,
                         );
                       }
@@ -554,94 +842,33 @@ class _SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 26),
               Text(
-                l10n.appearance,
+                l10n.companyName,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
-              Text(
-                l10n.appearanceDescription,
-                style: Theme.of(context).textTheme.bodyMedium,
+              _buildCompanyInformation(context, l10n),
+              const SizedBox(height: 28),
+              _buildAppearanceSettings(
+                context,
+                l10n,
+                settings,
               ),
-              const SizedBox(height: 20),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.colorTheme,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 14),
-                      Wrap(
-                        spacing: 9,
-                        runSpacing: 9,
-                        children: [
-                          for (final theme in ZunoThemeName.values)
-                            ChoiceChip(
-                              label: Text(_themeLabel(theme)),
-                              selected: settings.themeName == theme,
-                              onSelected: (selected) {
-                                if (selected) {
-                                  controller.update(themeName: theme);
-                                }
-                              },
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Card(
-                child: SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 8,
-                  ),
-                  secondary: Icon(
-                    settings.themeMode == ZunoThemeMode.dark
-                        ? Icons.dark_mode_outlined
-                        : Icons.light_mode_outlined,
-                    color: colors.primary,
-                  ),
-                  title: Text(l10n.theme),
-                  subtitle: Text(
-                    settings.themeMode == ZunoThemeMode.dark
-                        ? l10n.darkAppearanceEnabled
-                        : l10n.lightAppearanceEnabled,
-                  ),
-                  value: settings.themeMode == ZunoThemeMode.dark,
-                  onChanged: (isDark) {
-                    controller.update(
-                      themeMode: isDark
-                          ? ZunoThemeMode.dark
-                          : ZunoThemeMode.light,
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 18),
-              if (controller.isSaving)
+              const SizedBox(height: 24),
+              if (widget.controller.isSaving)
                 Row(
                   children: [
                     const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Text(l10n.savingSettings),
                   ],
-                )
-              else
-                Text(
-                  l10n.preferencesSaved,
-                  style: Theme.of(context).textTheme.bodySmall,
                 ),
             ],
           );
