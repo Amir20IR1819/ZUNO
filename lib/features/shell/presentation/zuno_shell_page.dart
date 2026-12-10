@@ -418,7 +418,14 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width >= 900;
+    final platform = Theme.of(context).platform;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+
+    // Android always uses the mobile navigation layout.
+    // Desktop layout is reserved for wide non-Android platforms.
+    final isAndroid = platform == TargetPlatform.android;
+    final isWide = !isAndroid && screenWidth >= 900;
+
     final l10n = AppLocalizations.of(context)!;
 
     if (isWide) {
