@@ -1,5 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' as cupertino_ui;
 import 'package:flutter_localizations/flutter_localizations.dart'
     as flutter_localizations;
 
@@ -68,8 +69,8 @@ class _ZunoAppState extends State<ZunoApp> {
           supportedLocales: supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            flutter_localizations.GlobalMaterialLocalizations.delegate,
-            flutter_localizations.GlobalCupertinoLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            cupertino_ui.GlobalCupertinoLocalizations.delegate,
             flutter_localizations.GlobalWidgetsLocalizations.delegate,
           ],
           theme: ZunoTheme.build(
