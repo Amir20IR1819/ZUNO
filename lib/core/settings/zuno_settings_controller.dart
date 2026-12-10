@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'zuno_settings.dart';
@@ -14,9 +16,21 @@ class ZunoSettingsController extends ChangeNotifier {
 
   ZunoSettings get settings => _settings;
 
-  bool _isSaving = false;
+  int _pendingSaves = 0;
 
-  bool get isSaving => _isSaving;
+  bool get isSaving => _pendingSaves > 0;
+
+  Future<void> _saveQueue = Future<void>.value();
+
+  int _revision = 0;
+
+  bool _disposed = false;
+
+  void _notifySafely() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
 
   Future<bool> update({
     String? languageCode,
@@ -26,7 +40,11 @@ class ZunoSettingsController extends ChangeNotifier {
     String? branchName,
     String? baseCurrencyCode,
     bool? isFirstLaunch,
-  }) async {
+  }) {
+    if (_disposed) {
+      return Future<bool>.value(false);
+    }
+
     final updatedSettings = _settings.copyWith(
       languageCode: languageCode,
       themeName: themeName,
@@ -38,25 +56,67 @@ class ZunoSettingsController extends ChangeNotifier {
     );
 
     _settings = updatedSettings;
-    _isSaving = true;
-    notifyListeners();
+    _revision++;
 
-    try {
-      final success = await ZunoSettingsStorage.save(
-        updatedSettings,
-      );
+    _pendingSaves++;
+    _notifySafely();
 
-      return success;
-    } catch (_) {
-      return false;
-    } finally {
-      _isSaving = false;
-      notifyListeners();
-    }
+    final completer = Completer<bool>();
+
+    _saveQueue = _saveQueue.then((_) async {
+      var success = false;
+
+      try {
+        success = await ZunoSettingsStorage.save(
+          updatedSettings,
+        );
+      } catch (_) {
+        success = false;
+      }
+
+      if (!completer.isCompleted) {
+        completer.complete(success);
+      }
+
+      _pendingSaves--;
+      _notifySafely();
+    });
+
+    return completer.future;
   }
 
   Future<void> reload() async {
-    _settings = await ZunoSettingsStorage.load();
-    notifyListeners();
+    if (_disposed) {
+      return;
+    }
+
+    final revisionAtStart = _revision;
+    final pendingSaves = _saveQueue;
+
+    await pendingSaves;
+
+    if (_disposed) {
+      return;
+    }
+
+    final loadedSettings = await ZunoSettingsStorage.load();
+
+    if (_disposed) {
+      return;
+    }
+
+    // Do not overwrite settings changed while loading was in progress.
+    if (_revision != revisionAtStart) {
+      return;
+    }
+
+    _settings = loadedSettings;
+    _notifySafely();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
