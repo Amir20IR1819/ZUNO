@@ -564,7 +564,7 @@ class _SettingsPageState extends State<_SettingsPage> {
       _hasSaved = false;
     });
 
-    await widget.controller.update(
+    final success = await widget.controller.update(
       companyName: _companyNameController.text.trim(),
       branchName: _branchNameController.text.trim(),
       baseCurrencyCode: _selectedCurrencyCode,
@@ -575,7 +575,7 @@ class _SettingsPageState extends State<_SettingsPage> {
     }
 
     setState(() {
-      _hasSaved = true;
+      _hasSaved = success;
     });
   }
 
@@ -813,6 +813,7 @@ class _SettingsPageState extends State<_SettingsPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(18),
                   child: DropdownButtonFormField<String>(
+                    key: ValueKey<String>('language-$selectedLanguage'),
                     initialValue: selectedLanguage,
                     decoration: InputDecoration(
                       labelText: l10n.language,
