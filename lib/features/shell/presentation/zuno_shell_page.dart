@@ -1,4 +1,6 @@
 
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/settings/zuno_settings.dart';
@@ -418,12 +420,15 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
 
   @override
   Widget build(BuildContext context) {
-    final platform = Theme.of(context).platform;
     final screenWidth = MediaQuery.sizeOf(context).width;
 
-    // Android always uses the mobile navigation layout.
-    // Desktop layout is reserved for wide non-Android platforms.
-    final isAndroid = platform == TargetPlatform.android;
+    // Determine the platform from Flutter's actual target platform,
+    // not from ThemeData, which can be overridden by the active theme.
+    final isAndroid =
+        defaultTargetPlatform == TargetPlatform.android;
+
+    // Android always uses bottom navigation.
+    // Wide desktop layouts are reserved for non-Android platforms.
     final isWide = !isAndroid && screenWidth >= 900;
 
     final l10n = AppLocalizations.of(context)!;
@@ -441,9 +446,8 @@ class _ZunoShellPageState extends State<ZunoShellPage> {
       );
     }
 
-    final bottomSelectedIndex = _selectedIndex <= 2
-        ? _selectedIndex
-        : 3;
+    final bottomSelectedIndex =
+        _selectedIndex <= 2 ? _selectedIndex : 3;
 
     return Scaffold(
       body: _buildSelectedPage(),
